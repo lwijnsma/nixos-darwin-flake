@@ -114,7 +114,6 @@
               "protonvpn"
               "puremac"
               "raspberry-pi-imager"
-              "scummvm"
               "signal"
               "spotify"
               "steam"
