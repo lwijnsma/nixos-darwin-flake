@@ -104,7 +104,6 @@
             brews = [
               "glab"
               "highway"
-              "node"
             ];
             casks = [
               "8bitdo-firmware-updater"
