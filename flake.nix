@@ -22,7 +22,7 @@
     }:
     let
       configuration =
-        { pkgs, ... }:
+        { lib, pkgs, ... }:
         {
           security.pam.services.sudo_local.touchIdAuth = true;
 
@@ -36,6 +36,7 @@
           };
 
           nixpkgs.hostPlatform = "aarch64-darwin";
+          nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [ "obsidian" ];
 
           system.configurationRevision = self.rev or self.dirtyRev or null;
 
@@ -91,15 +92,35 @@
               "node"
             ];
             casks = [
+              "8bitdo-firmware-updater"
+              "8bitdo-ultimate-software"
               "base"
               "calibre"
+              "discord"
+              "element"
+              "firefox"
               "google-chrome"
               "headlamp"
+              "hoppscotch"
+              "kindle-comic-converter"
+              "lm-studio"
+              "logi-options+"
+              "minecraft"
               "orchard"
               "pgadmin4"
+              "proton-drive"
+              "proton-mail"
+              "proton-pass"
+              "protonvpn"
               "puremac"
               "raspberry-pi-imager"
+              "scummvm"
+              "signal"
+              "spotify"
+              "steam"
               "transmission"
+              "visual-studio-code"
+              "vlc"
               "zed"
               "zen"
             ];
@@ -110,13 +131,16 @@
             mas
             age
             btop
+            cyberduck
             fluxcd
             gnupg
             k9s
+            keepassxc
             kubectl
             nil
             nixd
             nvd
+            obsidian
             opentofu
             rustup
             ruff
