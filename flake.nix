@@ -47,6 +47,21 @@
           # User that owns user-scoped options (required for activation as root).
           system.primaryUser = "lwijnsma";
 
+          networking.applicationFirewall.enable = true;
+
+          system.defaults = {
+            trackpad.Clicking = true;
+            NSGlobalDomain = {
+              AppleInterfaceStyleSwitchesAutomatically = true;
+              "com.apple.swipescrolldirection" = false;
+            };
+            dock = {
+              magnification = true;
+              tilesize = 58;
+              largesize = 75;
+            };
+          };
+
           # Declare the user that will be running `nix-darwin`.
           users.users.lwijnsma = {
             name = "lwijnsma";
