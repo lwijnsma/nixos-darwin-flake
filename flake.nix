@@ -153,6 +153,7 @@
             keepassxc
             kubectl
             nil
+            nixfmt
             nixd
             nvd
             obsidian
@@ -167,7 +168,12 @@
         };
 
       homeConfiguration =
-        { config, lib, pkgs, ... }:
+        {
+          config,
+          lib,
+          pkgs,
+          ...
+        }:
         {
           home.stateVersion = "26.11";
 
