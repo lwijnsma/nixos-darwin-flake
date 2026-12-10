@@ -14,11 +14,11 @@
   };
 
   outputs =
-    inputs@{
+    {
       self,
       nix-darwin,
-      nixpkgs,
       home-manager,
+      ...
     }:
     let
       configuration =
@@ -115,6 +115,7 @@
             k9s
             kubectl
             nil
+            nixd
             nvd
             opentofu
             rustup
