@@ -1,0 +1,267 @@
+{
+  description = "My system configuration";
+
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+    nix-darwin = {
+      url = "github:nix-darwin/nix-darwin/master";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    home-manager = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
+
+  outputs =
+    inputs@{
+      self,
+      nix-darwin,
+      nixpkgs,
+      home-manager,
+    }:
+    let
+      configuration =
+        { pkgs, ... }:
+        {
+          security.pam.services.sudo_local.touchIdAuth = true;
+
+          nix = {
+            settings.experimental-features = "nix-command flakes";
+            optimise.automatic = true;
+            gc = {
+              automatic = true;
+              options = "--delete-older-than 7d";
+            };
+          };
+
+          nixpkgs.hostPlatform = "aarch64-darwin";
+
+          system.configurationRevision = self.rev or self.dirtyRev or null;
+
+          # Used for backwards compatibility. please read the changelog
+          # before changing: `darwin-rebuild changelog`.
+          system.stateVersion = 5;
+
+          # User that owns user-scoped options (required for activation as root).
+          system.primaryUser = "lwijnsma";
+
+          # Declare the user that will be running `nix-darwin`.
+          users.users.lwijnsma = {
+            name = "lwijnsma";
+            home = "/Users/lwijnsma";
+          };
+
+          # Create /etc/zshrc that loads the nix-darwin environment.
+          programs.zsh.enable = true;
+
+          homebrew = {
+            enable = true;
+            greedyCasks = true;
+            onActivation = {
+              autoUpdate = true;
+              upgrade = true;
+              cleanup = "zap";
+            };
+            masApps = {
+              "Bitwarden" = 1352778147;
+              "Compressor" = 424390742;
+              "Final Cut Pro" = 424389933;
+              "Ghounter" = 1438633677;
+              "Infuse" = 1136220934;
+              "Instapaper" = 288545208;
+              "Keka" = 470158793;
+              "Keynote" = 361285480;
+              "Logic Pro" = 634148309;
+              "MainStage" = 634159523;
+              "Motion" = 434290957;
+              "Numbers" = 361304891;
+              "Pages" = 361309726;
+              "Photomator" = 1444636541;
+              "Proton Pass for Safari" = 6502835663;
+              "Tailscale" = 1475387142;
+              "WhatsApp" = 310633997;
+              "Windows App" = 1295203466;
+              "WireGuard" = 1451685025;
+              "Yubico Authenticator" = 1497506650;
+            };
+            brews = [
+              "glab"
+              "highway"
+              "node"
+            ];
+            casks = [
+              "base"
+              "calibre"
+              "google-chrome"
+              "headlamp"
+              "orchard"
+              "pgadmin4"
+              "puremac"
+              "raspberry-pi-imager"
+              "transmission"
+              "zed"
+              "zen"
+            ];
+          };
+
+          environment.systemPackages = with pkgs; [
+            uv
+            mas
+            age
+            btop
+            fluxcd
+            gnupg
+            k9s
+            kubectl
+            nil
+            nvd
+            opentofu
+            rustup
+            ruff
+            sops
+            sqlite
+            step-cli
+            git-credential-manager
+          ];
+        };
+
+      homeConfiguration =
+        { config, lib, pkgs, ... }:
+        {
+          home.stateVersion = "26.11";
+
+          programs.zsh = {
+            enable = true;
+            dotDir = config.home.homeDirectory;
+            oh-my-zsh = {
+              enable = true;
+              plugins = [ "git" ];
+            };
+            plugins = [
+              {
+                name = "powerlevel10k";
+                src = pkgs.zsh-powerlevel10k;
+                file = "share/zsh-powerlevel10k/powerlevel10k.zsh-theme";
+              }
+            ];
+            initContent = lib.mkMerge [
+              # p10k instant prompt must stay at the very top of .zshrc.
+              (lib.mkBefore ''
+                if [[ -r "''${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-''${(%):-%n}.zsh" ]]; then
+                  source "''${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-''${(%):-%n}.zsh"
+                fi
+              '')
+              ''
+                [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+              ''
+            ];
+          };
+
+          programs.zsh.profileExtra = ''
+            eval "$(/opt/homebrew/bin/brew shellenv)"
+
+            # OrbStack: command-line tools and integration
+            source ~/.orbstack/shell/init.zsh 2>/dev/null || :
+          '';
+
+          programs.git = {
+            enable = true;
+            settings = {
+              user = {
+                name = "Laurens Wijnsma";
+                email = "wijnsmalaurens@gmail.com";
+              };
+              credential = {
+                helper = [
+                  ""
+                  "/usr/local/share/gcm-core/git-credential-manager"
+                ];
+                "https://dev.azure.com".useHttpPath = true;
+              };
+            };
+          };
+
+          programs.direnv = {
+            enable = true;
+            nix-direnv.enable = true;
+          };
+
+          programs.vim = {
+            enable = true;
+            defaultEditor = true;
+          };
+
+          programs.wezterm = {
+            enable = true;
+            enableZshIntegration = true;
+            settings = {
+              font_size = 14.0;
+              line_height = 1.0;
+              bold_brightens_ansi_colors = true;
+              window_decorations = "RESIZE|INTEGRATED_BUTTONS";
+              window_padding = {
+                left = "0.5cell";
+                right = "0.5cell";
+                top = "0.5cell";
+                bottom = "0.5cell";
+              };
+              window_background_opacity = 0.96;
+              macos_window_background_blur = 20;
+              default_cursor_style = "BlinkingBar";
+              font = lib.generators.mkLuaInline ''
+                wezterm.font {
+                  family = 'JetBrains Mono',
+                  weight = 'Medium',
+                  harfbuzz_features = { 'calt=0', 'clig=0', 'liga=0' },
+                }
+              '';
+            };
+            extraConfig = ''
+              local action = wezterm.action
+
+              local scheme = "Catppuccin Frappe"
+              if wezterm.gui.get_appearance():find "Dark" then
+                scheme = "Catppuccin Mocha"
+              end
+
+              return {
+                color_scheme = scheme,
+                keys = {
+                  { key = 'd', mods = 'CMD|SHIFT', action = action.SplitVertical { domain = 'CurrentPaneDomain' } },
+                  { key = 'd', mods = 'CMD', action = action.SplitHorizontal { domain = 'CurrentPaneDomain' } },
+                  { key = 'k', mods = 'CMD', action = action.ClearScrollback 'ScrollbackAndViewport' },
+                  { key = 'w', mods = 'CMD', action = action.CloseCurrentPane { confirm = false } },
+                  { key = 'w', mods = 'CMD|SHIFT', action = action.CloseCurrentTab { confirm = false } },
+                  { key = 'LeftArrow', mods = 'CMD', action = action.SendKey { key = 'Home' } },
+                  { key = 'RightArrow', mods = 'CMD', action = action.SendKey { key = 'End' } },
+                  { key = 'p', mods = 'CMD|SHIFT', action = action.ActivateCommandPalette },
+                  { key = ',', mods = 'CMD', action = action.SpawnCommandInNewTab { cwd = wezterm.home_dir, args = { 'zed', wezterm.config_file } } },
+                },
+              }
+            '';
+          };
+
+          home.sessionPath = [
+            "$HOME/.local/bin"
+            "$HOME/.lmstudio/bin"
+          ];
+        };
+    in
+    {
+      darwinConfigurations."MacBook-Pro-van-Laurens" = nix-darwin.lib.darwinSystem {
+        modules = [
+          configuration
+          home-manager.darwinModules.home-manager
+          {
+            home-manager = {
+              useGlobalPkgs = true;
+              useUserPackages = true;
+              backupFileExtension = "bak";
+              users.lwijnsma = homeConfiguration;
+            };
+          }
+        ];
+      };
+    };
+}
