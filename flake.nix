@@ -28,6 +28,16 @@
 
           nix = {
             settings.experimental-features = "nix-command flakes";
+            settings.trusted-users = [ "root" "lwijnsma" ];
+            distributedBuilds = true;
+            buildMachines = [{
+              hostName = "dev.lab.lwijnsma.nl";
+              sshUser = "lwijnsma";
+              sshKey = "/var/root/.ssh/nix-builder";
+              system = "x86_64-linux";
+              maxJobs = 4;
+              supportedFeatures = [ "big-parallel" "kvm" ];
+            }];
             optimise.automatic = true;
             gc = {
               automatic = true;
@@ -80,26 +90,28 @@
               cleanup = "zap";
             };
             masApps = {
-              "Bitwarden" = 1352778147;
+              #Creativity
               "Compressor" = 424390742;
               "Final Cut Pro" = 424389933;
-              "Ghounter" = 1438633677;
-              "Infuse" = 1136220934;
-              "Instapaper" = 288545208;
-              "Keka" = 470158793;
-              "Keynote" = 361285480;
               "Logic Pro" = 634148309;
               "MainStage" = 634159523;
               "Motion" = 434290957;
+              #Productivity
+              "Keynote" = 361285480;
               "Numbers" = 361304891;
               "Pages" = 361309726;
               "Photomator" = 1444636541;
+              #Safari Extensions
+              "Bitwarden" = 1352778147;
+              "Instapaper" = 288545208;
               "Proton Pass for Safari" = 6502835663;
+              #Utilities
+              "Keka" = 470158793;
               "Tailscale" = 1475387142;
-              "WhatsApp" = 310633997;
               "Windows App" = 1295203466;
               "WireGuard" = 1451685025;
               "Yubico Authenticator" = 1497506650;
+              "WhatsApp" = 310633997;
             };
             brews = [
               "glab"
@@ -155,6 +167,7 @@
             nixfmt
             nixd
             nvd
+            just
             obsidian
             opentofu
             rustup
