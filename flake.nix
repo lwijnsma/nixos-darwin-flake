@@ -121,6 +121,7 @@
               "8bitdo-firmware-updater"
               "8bitdo-ultimate-software"
               "base"
+              "audacity"
               "calibre"
               "discord"
               "element"
